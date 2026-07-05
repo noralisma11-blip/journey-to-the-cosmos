@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit: Reading; Sub-unit: Reading Descriptive Texts</title>
+    <style>
+        /* ================= 1. NATIVE OFFLINE CSS ================= */
+        :root {
+            --bg-dark: #0b0f19;
+            --panel-bg: rgba(15, 23, 42, 0.7);
+            --accent-blue: #3b82f6;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --font-main: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            overflow: hidden; 
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* 16:9 Scaler */
+        #app-scaler {
+            position: absolute;
+            width: 1920px;
+            height: 1080px;
+            background: radial-gradient(circle at center, #1a2235 0%, #0b0f19 100%);
+            transform-origin: top left;
+            overflow: hidden;
+        }
+
+        /* Reusable Layout Utilities */
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .flex-1 { flex: 1; }
+        .hidden { display: none !important; }
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .text-center { text-align: center; }
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+
+        /* Typography */
+        h1 { font-size: 4rem; font-weight: 700; color: #fff; margin-bottom: 1rem; }
+        h2 { font-size: 3rem; font-weight: 700; color: #fff; margin-bottom: 1.5rem; }
+        h3 { font-size: 1.8rem; font-weight: 700; color: #fff; margin-bottom: 1rem; }
+        h4 { font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; }
+        p { line-height: 1.6; }
+        
+        .reading-text { font-size: 1.35rem; line-height: 1.9; letter-spacing: 0.03em; color: var(--text-muted); }
+        .text-blue { color: #93c5fd; } .text-green { color: #86efac; } .text-purple { color: #d8b4fe; } .text-red { color: #fca5a5; } .text-orange { color: #fdba74; }
+        .uppercase { text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.85rem; font-weight: 600; }
+
+        /* Components */
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #fff; border: none; padding: 1.2rem 3rem; border-radius: 1rem;
+            font-size: 1.5rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+            cursor: pointer; transition: transform 0.1s, box-shadow 0.2s;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+        .btn-primary:active { transform: scale(0.95); }
+        .btn-primary:hover { box-shadow: 0 0 25px rgba(59, 130, 246, 0.8); }
+
+        /* Scrollbar */
+        .custom-scroll { overflow-y: auto; padding-right: 1.5rem; }
+        .custom-scroll::-webkit-scrollbar { width: 10px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 5px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 5px; }
+
+        /* ================= SPLASH SCREEN ================= */
+        #splash-screen { top: 0; left: 0; z-index: 50; background: #0b0f19; }
+        .orbit-container { width: 400px; height: 400px; position: relative; margin-bottom: 3rem; }
+        .orbit { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); border: 1px dashed rgba(255,255,255,0.2); border-radius: 50%; animation: spin linear infinite; }
+        .planet-dot { position: absolute; top: 0; left: 50%; border-radius: 50%; transform: translate(-50%, -50%); }
+        @keyframes spin { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+        
+        .loading-bar-container { width: 400px; height: 15px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; margin-bottom: 1rem; }
+        #loading-bar { height: 100%; width: 0%; background: #3b82f6; transition: width 0.5s ease; }
+
+        /* ================= HEADER & TABS ================= */
+        .app-header { height: 110px; padding: 0 2.5rem; border-bottom-left-radius: 0; border-bottom-right-radius: 0; z-index: 20; border-top: none; border-left: none; border-right: none; }
+        .nav-tabs { display: flex; gap: 0.5rem; align-items: center; height: 100%; }
+        
+        .tab-btn {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #cbd5e1;
+            padding: 0.8rem 1.5rem; border-radius: 0.75rem; font-size: 1.1rem; font-weight: 600;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .tab-btn:hover { transform: translateY(-2px); background: rgba(255,255,255,0.1); }
+        
+        /* Active Tab Colors */
+        .tab-btn[data-target="tab-description"].active { background: linear-gradient(135deg, #1e3a8a, #3b82f6); color: white; border-color: #60a5fa; box-shadow: 0 0 15px rgba(59,130,246,0.5); }
+        .tab-btn[data-target="tab-theory"].active { background: linear-gradient(135deg, #14532d, #22c55e); color: white; border-color: #4ade80; box-shadow: 0 0 15px rgba(34,197,94,0.5); }
+        .tab-btn[data-target="tab-procedure"].active { background: linear-gradient(135deg, #581c87, #a855f7); color: white; border-color: #c084fc; box-shadow: 0 0 15px rgba(168,85,247,0.5); }
+        .tab-btn[data-target="tab-simulation"].active { background: linear-gradient(135deg, #7f1d1d, #ef4444); color: white; border-color: #f87171; box-shadow: 0 0 15px rgba(239,68,68,0.5); }
+        .tab-btn[data-target="tab-worksheet"].active { background: linear-gradient(135deg, #991b1b, #f97316); color: white; border-color: #fb923c; box-shadow: 0 0 15px rgba(249,115,22,0.5); }
+        .tab-btn[data-target="tab-references"].active { background: linear-gradient(135deg, #0f766e, #14b8a6); color: white; border-color: #2dd4bf; box-shadow: 0 0 15px rgba(20,184,166,0.5); }
+        .tab-btn[data-target="tab-developer"].active { background: linear-gradient(135deg, #be185d, #ec4899); color: white; border-color: #f472b6; box-shadow: 0 0 15px rgba(236,72,153,0.5); }
+
+        /* ================= MAIN CONTENT PAGES ================= */
+        .app-main { padding: 2rem; position: relative; height: calc(1080px - 110px); display: flex; }
+        .tab-content { width: 100%; height: 100%; padding: 3rem; border-radius: 1.5rem; display: flex; }
+        
+        /* Background Gradients for each tab */
+        #tab-description { background: linear-gradient(135deg, rgba(30, 58, 138, 0.95), rgba(15, 23, 42, 0.95)); border-color: rgba(59, 130, 246, 0.4); flex-direction: column; align-items: center; text-align: center; justify-content: center; }
+        #tab-theory { background: linear-gradient(135deg, rgba(20, 83, 45, 0.95), rgba(15, 23, 42, 0.95)); border-color: rgba(34, 197, 94, 0.4); }
+        #tab-procedure { background: linear-gradient(135deg, rgba(88, 28, 135, 0.95), rgba(15, 23, 42, 0.95)); border-color: rgba(168, 85, 247, 0.4); flex-direction: column; }
+        #tab-simulation { background: linear-gradient(135deg, rgba(127, 29, 29, 0.95), rgba(15, 23, 42, 0.95)); border-color: rgba(239, 68, 68, 0.4); gap: 2rem; }
+        #tab-worksheet { background: linear-gradient(135deg, rgba(153, 27, 27, 0.95), rgba(15, 23, 42, 0.95)); border-color: rgba(249, 115, 22, 0.4); flex-direction: column; }
+        #tab-references { background: linear-gradient(135deg, rgba(15, 118, 110, 0.95), rgba(15, 23, 42, 0.95)); border-color: rgba(20, 184, 166, 0.4); flex-direction: column; }
+        #tab-developer { background: linear-gradient(135deg, rgba(190, 24, 93, 0.95), rgba(15, 23, 42, 0.95)); border-color: rgba(236, 72, 153, 0.4); align-items: center; justify-content: center; }
+
+        /* Specific Elements */
+        .info-badges { display: flex; gap: 1.5rem; margin-bottom: 3rem; justify-content: center; }
+        .badge { background: rgba(30, 58, 138, 0.5); border: 1px solid rgba(96, 165, 250, 0.4); padding: 1.5rem 2rem; border-radius: 1rem; text-align: center; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+        
+        /* Forms & Inputs */
+        .control-group { margin-bottom: 2rem; }
+        select, .radio-label { 
+            width: 100%; background: rgba(15,23,42,0.8); border: 1px solid rgba(255,255,255,0.2); 
+            color: white; padding: 1.2rem; border-radius: 0.75rem; font-size: 1.2rem; margin-top: 0.5rem;
+            font-family: inherit; cursor: pointer; transition: background 0.2s;
+        }
+        select:focus { outline: none; border-color: #ef4444; }
+        .radio-label { display: flex; align-items: center; }
+        .radio-label:hover { background: rgba(255,255,255,0.1); }
+        .radio-label input { margin-right: 1rem; transform: scale(1.5); accent-color: #ef4444; }
+
+        /* Simulation Layout */
+        .sim-left { width: 33%; display: flex; flex-direction: column; }
+        .sim-right { width: 67%; display: flex; flex-direction: column; gap: 2rem; }
+        .sim-panel { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 1.5rem; padding: 2rem; position: relative; }
+        
+        /* Quiz UI */
+        .quiz-card { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 1.5rem; padding: 2.5rem; margin-bottom: 2rem; }
+        .quiz-tag { display: inline-block; padding: 0.4rem 1rem; border-radius: 0.5rem; font-size: 0.9rem; font-weight: bold; margin-bottom: 1rem; text-transform: uppercase; }
+        .tag-green { background: rgba(21,128,61,0.5); color: #86efac; border: 1px solid #22c55e; }
+        .tag-purple { background: rgba(126,34,206,0.5); color: #d8b4fe; border: 1px solid #a855f7; }
+        .tag-blue { background: rgba(29,78,216,0.5); color: #93c5fd; border: 1px solid #3b82f6; }
+        .tag-yellow { background: rgba(161,98,7,0.5); color: #fde047; border: 1px solid #eab308; }
+        
+        /* Reset Buttons */
+        .btn-reset { background: rgba(153, 27, 27, 0.5); border: 1px solid #ef4444; color: #fca5a5; padding: 0.5rem 1.5rem; border-radius: 0.5rem; cursor: pointer; font-weight: bold; }
+        .btn-reset:hover { background: #b91c1c; color: white; }
+
+        /* ================= NEW: PERFECT CSS 3D SPHERE ENGINE ================= */
+        .visual-container { height: 50%; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+        
+        .sphere-scene {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 280px;
+            height: 280px;
+        }
+
+        /* Perfect Matte Planet (No Bowling Ball Gloss) */
+        .planet-matte {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            background-size: auto 100%;
+            background-repeat: repeat-x;
+            position: relative;
+            z-index: 2;
+            /* Inset shadow creates volume: Pitch black terminator line on bottom right, soft white light on top left */
+            box-shadow: 
+                inset -40px -40px 60px rgba(0,0,0,0.95),
+                inset 15px 15px 40px rgba(255,255,255,0.15),
+                inset -10px -10px 20px rgba(0,0,0,0.5);
+        }
+
+        /* Glowing Sun (Emits light instead of having shadows) */
+        .planet-sun {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            background-size: auto 100%;
+            background-repeat: repeat-x;
+            position: relative;
+            z-index: 2;
+            box-shadow: 
+                inset 0 0 50px rgba(255,255,255,0.6),
+                0 0 80px rgba(255,160,0,0.8),
+                0 0 150px rgba(255,50,0,0.4);
+        }
+
+        /* Saturn's Rings (Split into Back/Front for perfect 3D depth) */
+        .saturn-ring {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 480px; height: 480px;
+            border-radius: 50%;
+            border: 28px solid transparent;
+            transform: translate(-50%, -50%) rotateX(75deg);
+        }
+        .ring-back {
+            z-index: 1;
+            border-color: rgba(217, 119, 6, 0.5);
+            clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
+        }
+        .ring-front {
+            z-index: 3;
+            border-color: rgba(253, 230, 138, 0.9);
+            clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-scaler">
+    <!-- ================= SPLASH SCREEN ================= -->
+    <div id="splash-screen" class="absolute flex flex-col items-center justify-center w-full h-full">
+        <div class="orbit-container">
+            <div class="absolute" style="top:50%; left:50%; transform:translate(-50%, -50%); width:80px; height:80px; background:#eab308; border-radius:50%; box-shadow:0 0 50px #eab308;"></div>
+            <div class="orbit" style="width:160px; height:160px; animation-duration:4s;">
+                <div class="planet-dot" style="width:15px; height:15px; background:#a3a3a3;"></div>
+            </div>
+            <div class="orbit" style="width:260px; height:260px; animation-duration:8s;">
+                <div class="planet-dot" style="width:25px; height:25px; background:#3b82f6; box-shadow:0 0 10px #3b82f6;"></div>
+            </div>
+            <div class="orbit" style="width:380px; height:380px; animation-duration:12s;">
+                <div class="planet-dot" style="width:30px; height:30px; background:#ef4444;"></div>
+            </div>
+        </div>
+
+        <h1 style="text-shadow: 0 4px 10px rgba(0,0,0,0.8);">Journey Through the Cosmos</h1>
+        <h2 style="font-weight: 300; color: #93c5fd; margin-bottom: 3rem;">
+            What Makes Our Solar System Unique?<br>
+            <span style="font-size: 1.2rem; color: #94a3b8; display: block; margin-top: 1rem;">(English Reading: Descriptive Texts)</span>
+        </h2>
+
+        <div class="loading-bar-container">
+            <div id="loading-bar"></div>
+        </div>
+        <p id="loading-text" style="color: #cbd5e1; margin-bottom: 3rem; font-family: monospace; font-size: 1.2rem;">Building Volumetric 3D Engine... 0%</p>
+
+        <button id="start-btn" class="btn-primary hidden">Start Lab</button>
+    </div>
+
+    <!-- ================= MAIN APP ================= -->
+    <div id="main-app" class="absolute hidden flex flex-col w-full h-full">
+        
+        <header class="app-header glass-panel">
+            <div class="flex items-center" style="gap: 1.5rem;">
+                <div style="width: 55px; height: 55px; background: #3b82f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: bold; box-shadow: 0 0 20px #3b82f6;">S</div>
+                <div>
+                    <h2 style="margin:0; font-size: 1.8rem;">Virtual Lab: The Solar System</h2>
+                    <p style="color: #93c5fd; font-weight: 600;">Phase E - English Reading Skills</p>
+                </div>
+            </div>
+            <nav class="nav-tabs">
+                <button class="tab-btn active" data-target="tab-description">Description</button>
+                <button class="tab-btn" data-target="tab-theory">Theory</button>
+                <button class="tab-btn" data-target="tab-procedure">Procedure</button>
+                <button class="tab-btn" data-target="tab-simulation">Simulation</button>
+                <button class="tab-btn" data-target="tab-worksheet">Worksheet (LKPD)</button>
+                <button class="tab-btn" data-target="tab-references">References</button>
+                <button class="tab-btn" data-target="tab-developer">Developer</button>
+            </nav>
+        </header>
+
+        <main class="app-main">
+            <!-- Tab: Description -->
+            <section id="tab-description" class="tab-content glass-panel">
+                <svg style="width: 120px; height: 120px; color: #3b82f6; margin-bottom: 2rem;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                <h1 style="font-size: 4.5rem; text-shadow: 0 4px 10px rgba(0,0,0,0.5);">What Makes Our Solar System Unique?</h1>
+                <p style="font-size: 1.8rem; color: #e2e8f0; max-width: 1000px; margin-bottom: 3rem; font-weight: 300;">
+                    Welcome to the English Virtual Lab. In this offline interactive environment, you will explore the wonders of our solar system while enhancing your English reading comprehension skills.
+                </p>
+
+                <div class="info-badges">
+                    <div class="badge">
+                        <span class="uppercase text-blue">Target Level</span>
+                        <div style="font-size: 1.8rem; font-weight: bold; margin-top: 0.5rem;">Grade X (Phase E)</div>
+                    </div>
+                    <div class="badge">
+                        <span class="uppercase text-blue">Unit</span>
+                        <div style="font-size: 1.8rem; font-weight: bold; margin-top: 0.5rem;">Reading</div>
+                    </div>
+                    <div class="badge">
+                        <span class="uppercase text-blue">Sub-unit</span>
+                        <div style="font-size: 1.8rem; font-weight: bold; margin-top: 0.5rem;">Reading Descriptive Texts</div>
+                    </div>
+                </div>
+
+                <div style="background: rgba(30, 58, 138, 0.4); border: 1px solid #3b82f6; padding: 2.5rem; border-radius: 1.5rem; text-align: left; max-width: 900px; width: 100%;">
+                    <h3 style="color: #93c5fd; margin-bottom: 1.5rem;">Learning Objectives:</h3>
+                    <ul style="list-style-position: inside; font-size: 1.4rem; line-height: 1.8;">
+                        <li>Identify the <strong>context</strong> of a descriptive text regarding astronomical objects.</li>
+                        <li>Determine the <strong>main idea</strong> of paragraphs describing celestial bodies.</li>
+                        <li>Extract <strong>detailed information</strong> and physical characteristics from the text.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Tab: Theory -->
+            <section id="tab-theory" class="tab-content glass-panel hidden flex-col">
+                <div class="flex-1 custom-scroll">
+                    <h1 style="border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1.5rem;">Understanding Descriptive Texts</h1>
+                    
+                    <div class="reading-text" style="margin-top: 2rem;">
+                        <p style="margin-bottom: 2rem;"><span style="font-size: 2rem; font-weight: bold; color: #4ade80;">A descriptive text</span> is a text that explains what a person, place, or thing is like. Its purpose is to describe and reveal a particular object clearly. In the context of astronomy, it helps us visualize celestial bodies that are millions of miles away.</p>
+                        
+                        <h3 style="margin-top: 3rem;">Generic Structure:</h3>
+                        <ul style="list-style-position: inside; margin-bottom: 3rem;">
+                            <li style="margin-bottom: 1rem;"><strong class="text-green">Identification:</strong> Introduces the subject being described (e.g., naming the planet and its location).</li>
+                            <li><strong class="text-green">Description:</strong> Details the characteristics, qualities, and physical appearance of the subject (e.g., size, atmosphere, temperature, unique features).</li>
+                        </ul>
+
+                        <h3>Key Elements to Identify:</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem; margin-top: 1.5rem;">
+                            <div style="background: rgba(0,0,0,0.3); padding: 2rem; border-radius: 1rem; border: 1px solid rgba(255,255,255,0.1);">
+                                <h4 class="text-blue">1. Context</h4>
+                                <p style="font-size: 1.1rem; line-height: 1.6;">The background or setting of the text. E.g., Is this a scientific observation, a historical myth, or a physical description?</p>
+                            </div>
+                            <div style="background: rgba(0,0,0,0.3); padding: 2rem; border-radius: 1rem; border: 1px solid rgba(255,255,255,0.1);">
+                                <h4 class="text-green">2. Main Idea</h4>
+                                <p style="font-size: 1.1rem; line-height: 1.6;">The primary point a paragraph makes. Usually found in the first or last sentence of a paragraph (topic sentence).</p>
+                            </div>
+                            <div style="background: rgba(0,0,0,0.3); padding: 2rem; border-radius: 1rem; border: 1px solid rgba(255,255,255,0.1);">
+                                <h4 class="text-purple">3. Detailed Info</h4>
+                                <p style="font-size: 1.1rem; line-height: 1.6;">Specific facts, numbers, colors, or features mentioned to support the main idea.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Procedure -->
+            <section id="tab-procedure" class="tab-content glass-panel hidden">
+                <h1 style="border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1.5rem;">Lab Procedure</h1>
+                <div class="grid-2 flex-1" style="margin-top: 2rem;">
+                    <div style="display: flex; flex-direction: column; gap: 2.5rem;">
+                        <div class="flex" style="gap: 1.5rem;">
+                            <div style="width: 60px; height: 60px; border-radius: 50%; background: #9333ea; font-size: 2rem; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">1</div>
+                            <div>
+                                <h3 style="margin-bottom: 0.5rem;">Go to the Simulation Tab</h3>
+                                <p class="reading-text">Navigate to the offline interactive simulation workspace to begin your observation.</p>
+                            </div>
+                        </div>
+                        <div class="flex" style="gap: 1.5rem;">
+                            <div style="width: 60px; height: 60px; border-radius: 50%; background: #9333ea; font-size: 2rem; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">2</div>
+                            <div>
+                                <h3 style="margin-bottom: 0.5rem;">Set Independent Variables</h3>
+                                <p class="reading-text">Use the control panel to select a specific <strong class="text-purple">Planet</strong> (Subject) and the <strong class="text-purple">Descriptive Focus</strong>.</p>
+                            </div>
+                        </div>
+                        <div class="flex" style="gap: 1.5rem;">
+                            <div style="width: 60px; height: 60px; border-radius: 50%; background: #9333ea; font-size: 2rem; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">3</div>
+                            <div>
+                                <h3 style="margin-bottom: 0.5rem;">Observe Dependent Variables</h3>
+                                <p class="reading-text">Read the generated descriptive text on the right panel. Notice how the text structure changes.</p>
+                            </div>
+                        </div>
+                        <div class="flex" style="gap: 1.5rem;">
+                            <div style="width: 60px; height: 60px; border-radius: 50%; background: #9333ea; font-size: 2rem; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">4</div>
+                            <div>
+                                <h3 style="margin-bottom: 0.5rem;">Complete the Worksheet</h3>
+                                <p class="reading-text">Proceed to the LKPD tab to test your reading comprehension based on texts.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 1.5rem; padding: 3rem; display: flex; flex-direction: column; justify-content: center;">
+                        <h3 class="text-purple" style="font-size: 2rem;">Variable Controls Breakdown</h3>
+                        <table style="width: 100%; text-align: left; border-collapse: collapse; margin-top: 1rem; font-size: 1.35rem; line-height: 1.8;">
+                            <tbody>
+                                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                    <td style="padding: 1.5rem 0; font-weight: bold; width: 45%;">Independent Variables</td>
+                                    <td style="padding: 1.5rem 0; color: #cbd5e1;">Planet Selection, Description Focus Area.</td>
+                                </tr>
+                                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                    <td style="padding: 1.5rem 0; font-weight: bold;">Dependent Variable</td>
+                                    <td style="padding: 1.5rem 0; color: #cbd5e1;">The structural content and vocabulary of the descriptive text generated.</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 1.5rem 0; font-weight: bold;">Control Variables</td>
+                                    <td style="padding: 1.5rem 0; color: #cbd5e1;">Text format, Language (English), Offline render engine.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Simulation -->
+            <section id="tab-simulation" class="tab-content glass-panel hidden" style="flex-direction: row; gap: 2rem; padding: 2rem;">
+                
+                <!-- Left Panel: Controls -->
+                <div class="sim-left sim-panel">
+                    <div class="flex justify-between items-center" style="border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1.5rem; margin-bottom: 2rem;">
+                        <h3 style="margin: 0; display: flex; align-items: center; gap: 1rem;">
+                            <span style="color: #f87171;">⚙</span> Variable Controls
+                        </h3>
+                        <button id="reset-sim-btn" class="btn-reset">Reset</button>
+                    </div>
+
+                    <div class="control-group">
+                        <label style="font-size: 1.3rem; font-weight: bold;">1. Select Celestial Body</label>
+                        <div class="uppercase" style="color: #94a3b8; margin: 0.5rem 0 1rem 0;">Independent Variable A</div>
+                        <select id="planet-select">
+                            <option value="sun">The Sun</option>
+                            <option value="mercury">Mercury</option>
+                            <option value="venus">Venus</option>
+                            <option value="earth" selected>Earth</option>
+                            <option value="mars">Mars</option>
+                            <option value="jupiter">Jupiter</option>
+                            <option value="saturn">Saturn</option>
+                            <option value="uranus">Uranus</option>
+                            <option value="neptune">Neptune</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group" style="margin-top: 1rem;">
+                        <label style="font-size: 1.3rem; font-weight: bold;">2. Select Descriptive Focus</label>
+                        <div class="uppercase" style="color: #94a3b8; margin: 0.5rem 0 1rem 0;">Independent Variable B</div>
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <label class="radio-label">
+                                <input type="radio" name="focus" value="general" checked>
+                                General Overview (Identification)
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="focus" value="physical">
+                                Physical Characteristics (Details)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel: Visual & Text -->
+                <div class="sim-right">
+                    
+                    <!-- Top: Visual (NATIVE CSS SPHERE ENGINE) -->
+                    <div class="sim-panel visual-container relative">
+                        <div class="absolute uppercase" style="top: 1.5rem; left: 1.5rem; font-weight: bold; color: #cbd5e1; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 0.5rem; z-index: 10;">Visual Observation</div>
+                        
+                        <!-- The 3D Engine sets the perfect spheres here -->
+                        <div id="visual-center" class="sphere-scene">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Bottom: Text -->
+                    <div class="sim-panel flex-1 flex-col" style="padding: 2.5rem; display: flex;">
+                        <div class="absolute uppercase" style="top: 1.5rem; left: 1.5rem; font-weight: bold; color: #f87171; border-bottom: 1px solid rgba(239, 68, 68, 0.4); padding-bottom: 0.5rem;">Text Observation (Reading Text)</div>
+                        <div class="custom-scroll" style="margin-top: 2rem; flex: 1;">
+                            <h2 id="sim-text-title" style="font-size: 2.5rem; margin-bottom: 1rem;">Planet Earth</h2>
+                            <div id="sim-text-content" class="reading-text">
+                                <!-- JS Injected Content -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Worksheet -->
+            <section id="tab-worksheet" class="tab-content glass-panel hidden flex-col">
+                <div class="flex justify-between items-center" style="border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1.5rem; margin-bottom: 2rem;">
+                    <div>
+                        <h1 style="margin-bottom: 0.5rem;">Student Worksheet (LKPD)</h1>
+                        <p style="font-size: 1.3rem; color: #cbd5e1;">Evaluate your reading comprehension based on the simulation texts.</p>
+                    </div>
+                    <button id="reset-quiz-btn" style="background: none; border: none; color: #fdba74; font-size: 1.2rem; font-weight: bold; cursor: pointer; text-decoration: underline;">Reset Worksheet</button>
+                </div>
+                
+                <div class="flex-1 custom-scroll" id="quiz-container">
+                    
+                    <!-- Quizzes 1-10 mapped to native styling -->
+                    <!-- Q1 -->
+                    <div class="quiz-card">
+                        <span class="quiz-tag tag-green">Skill: Main Idea</span>
+                        <h4 style="margin-bottom: 1.5rem;">1. Based on the physical description of Jupiter, what is the main idea of the text?</h4>
+                        <label class="radio-option"><input type="radio" name="q1" value="A" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">A. Jupiter is the closest planet to the sun.</span></label>
+                        <label class="radio-option"><input type="radio" name="q1" value="B" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">B. Jupiter is a massive gas giant known for its extreme weather and iconic storms.</span></label>
+                        <label class="radio-option"><input type="radio" name="q1" value="C" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">C. Jupiter has a solid surface made of red rock and ice.</span></label>
+                        <label class="radio-option"><input type="radio" name="q1" value="D" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">D. Jupiter is the only planet capable of supporting life.</span></label>
+                    </div>
+
+                    <!-- Q2 -->
+                    <div class="quiz-card">
+                        <span class="quiz-tag tag-purple">Skill: Detailed Information</span>
+                        <h4 style="margin-bottom: 1.5rem;">2. Which detailed information specifically describes Saturn's most prominent physical feature?</h4>
+                        <label class="radio-option"><input type="radio" name="q2" value="A" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">A. It has a rusty red surface due to iron oxide.</span></label>
+                        <label class="radio-option"><input type="radio" name="q2" value="B" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">B. It contains vast oceans of liquid water.</span></label>
+                        <label class="radio-option"><input type="radio" name="q2" value="C" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">C. It is surrounded by a complex system of rings made of ice particles and rocky debris.</span></label>
+                        <label class="radio-option"><input type="radio" name="q2" value="D" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">D. It has a giant storm called the Great Red Spot.</span></label>
+                    </div>
+
+                    <!-- Q3 -->
+                    <div class="quiz-card">
+                        <span class="quiz-tag tag-blue">Skill: Context Identification</span>
+                        <h4 style="margin-bottom: 1.5rem;">3. In the descriptive text about Mars, the author states it is often called the "Red Planet". What is the context of this description?</h4>
+                        <label class="radio-option"><input type="radio" name="q3" value="A" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">A. Explaining its temperature being extremely hot.</span></label>
+                        <label class="radio-option"><input type="radio" name="q3" value="B" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">B. Describing its visual appearance caused by iron oxide (rust) on its surface.</span></label>
+                        <label class="radio-option"><input type="radio" name="q3" value="C" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">C. Narrating a historical myth about the Roman god of war.</span></label>
+                        <label class="radio-option"><input type="radio" name="q3" value="D" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">D. Outlining the procedure for traveling to Mars.</span></label>
+                    </div>
+
+                    <!-- Q4 -->
+                    <div class="quiz-card">
+                        <span class="quiz-tag tag-purple">Skill: Detailed Information</span>
+                        <h4 style="margin-bottom: 1.5rem;">4. According to the physical description of Earth, approximately what percentage of its surface is covered by water?</h4>
+                        <label class="radio-option"><input type="radio" name="q4" value="A" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">A. 71%</span></label>
+                        <label class="radio-option"><input type="radio" name="q4" value="B" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">B. 21%</span></label>
+                        <label class="radio-option"><input type="radio" name="q4" value="C" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">C. 78%</span></label>
+                        <label class="radio-option"><input type="radio" name="q4" value="D" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">D. 99%</span></label>
+                    </div>
+
+                    <!-- Q5 -->
+                    <div class="quiz-card">
+                        <span class="quiz-tag tag-green">Skill: Main Idea</span>
+                        <h4 style="margin-bottom: 1.5rem;">5. Based on the physical description of Venus, what is the main idea conveyed?</h4>
+                        <label class="radio-option"><input type="radio" name="q5" value="A" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">A. Venus is covered in oceans and liquid water.</span></label>
+                        <label class="radio-option"><input type="radio" name="q5" value="B" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">B. Venus is completely identical to Earth in every way.</span></label>
+                        <label class="radio-option"><input type="radio" name="q5" value="C" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">C. Venus has a hostile, highly pressurized atmosphere filled with thick, toxic clouds.</span></label>
+                        <label class="radio-option"><input type="radio" name="q5" value="D" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">D. Venus is known for its beautiful ring system.</span></label>
+                    </div>
+
+                    <!-- Q6 -->
+                    <div class="quiz-card">
+                        <span class="quiz-tag tag-purple">Skill: Detailed Information</span>
+                        <h4 style="margin-bottom: 1.5rem;">6. Why does Neptune appear deep blue in color?</h4>
+                        <label class="radio-option"><input type="radio" name="q6" value="A" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">A. Because it is covered in vast liquid water oceans.</span></label>
+                        <label class="radio-option"><input type="radio" name="q6" value="B" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">B. Because of the reflection of Earth's atmosphere.</span></label>
+                        <label class="radio-option"><input type="radio" name="q6" value="C" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">C. Because its solid surface is made of blue ice.</span></label>
+                        <label class="radio-option"><input type="radio" name="q6" value="D" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">D. Because of the presence of methane in its upper atmosphere.</span></label>
+                    </div>
+
+                    <!-- Q7 -->
+                    <div class="quiz-card">
+                        <span class="quiz-tag tag-yellow">Skill: Generic Structure</span>
+                        <h4 style="margin-bottom: 1.5rem;">7. Which of the following sentences acts as the 'Identification' in a descriptive text?</h4>
+                        <label class="radio-option"><input type="radio" name="q7" value="A" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">A. "Earth is the third planet from the Sun and the only astronomical object known to harbor life."</span></label>
+                        <label class="radio-option"><input type="radio" name="q7" value="B" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">B. "Its atmosphere consists of 78% nitrogen and 21% oxygen."</span></label>
+                        <label class="radio-option"><input type="radio" name="q7" value="C" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">C. "The famous reddish tint is caused by iron oxide, or rust, prevalent in its soil."</span></label>
+                        <label class="radio-option"><input type="radio" name="q7" value="D" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">D. "It is primarily composed of hydrogen and helium."</span></label>
+                    </div>
+
+                    <!-- Q8 -->
+                    <div class="quiz-card">
+                        <span class="quiz-tag tag-purple">Skill: Detailed Information</span>
+                        <h4 style="margin-bottom: 1.5rem;">8. According to the text, what physical features does Mars share with Earth?</h4>
+                        <label class="radio-option"><input type="radio" name="q8" value="A" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">A. A breathable oxygen atmosphere and dense forests.</span></label>
+                        <label class="radio-option"><input type="radio" name="q8" value="B" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">B. Liquid oceans and a complex ring system.</span></label>
+                        <label class="radio-option"><input type="radio" name="q8" value="C" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">C. Polar ice caps, seasons, deep canyons, and volcanoes.</span></label>
+                        <label class="radio-option"><input type="radio" name="q8" value="D" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">D. The Great Red Spot and extreme supersonic winds.</span></label>
+                    </div>
+
+                    <!-- Q9 -->
+                    <div class="quiz-card">
+                        <span class="quiz-tag tag-blue">Skill: Vocabulary in Context</span>
+                        <h4 style="margin-bottom: 1.5rem;">9. The text mentions Earth is in the "Goldilocks zone" or "habitable region". What does this imply?</h4>
+                        <label class="radio-option"><input type="radio" name="q9" value="A" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">A. The area in space where gold can be mined.</span></label>
+                        <label class="radio-option"><input type="radio" name="q9" value="B" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">B. A region where temperatures are perfectly suited for liquid water and life.</span></label>
+                        <label class="radio-option"><input type="radio" name="q9" value="C" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">C. A zone that is completely frozen and icy all year round.</span></label>
+                        <label class="radio-option"><input type="radio" name="q9" value="D" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">D. An area completely consumed by extreme, fierce storms.</span></label>
+                    </div>
+
+                    <!-- Q10 -->
+                    <div class="quiz-card">
+                        <span class="quiz-tag tag-blue">Skill: Context Identification</span>
+                        <h4 style="margin-bottom: 1.5rem;">10. Why does the author mention "particles of ice and rocky debris, ranging in size from tiny dust grains to giant boulders" in Saturn's text?</h4>
+                        <label class="radio-option"><input type="radio" name="q10" value="A" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">A. To describe the physical composition of Saturn's spectacular ring system.</span></label>
+                        <label class="radio-option"><input type="radio" name="q10" value="B" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">B. To explain what makes up the solid ground on Saturn.</span></label>
+                        <label class="radio-option"><input type="radio" name="q10" value="C" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">C. To detail the types of storms occurring within the planet.</span></label>
+                        <label class="radio-option"><input type="radio" name="q10" value="D" style="margin-right:1rem; transform:scale(1.5);"> <span class="reading-text">D. To warn astronauts about the dangers of landing there.</span></label>
+                    </div>
+
+                    <div style="text-align: center; padding: 2rem 0;">
+                        <button id="submit-quiz" class="btn-primary">Submit Answers</button>
+                    </div>
+
+                    <div id="quiz-result" class="hidden text-center" style="margin-bottom: 3rem;">
+                        <h2 style="font-size: 3rem;">Your Score: <span id="score-display" class="text-blue"></span>/100</h2>
+                        <p id="feedback-display" style="font-size: 1.5rem; margin-top: 1rem;"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: References -->
+            <section id="tab-references" class="tab-content glass-panel hidden flex-col">
+                <h1 style="border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1.5rem; margin-bottom: 3rem;">References</h1>
+                <ul class="reading-text" style="list-style: none; display: flex; flex-direction: column; gap: 2rem;">
+                    <li style="display: flex; align-items: flex-start; gap: 1rem;">
+                        <span style="color: #14b8a6; font-size: 1.5rem;">➤</span>
+                        <div><strong>Ministry of Education, Culture, Research, and Technology.</strong> (2022). <em>English for SMA/MA/SMK/MAK Kelas X</em>. Jakarta: Pusat Kurikulum dan Perbukuan.</div>
+                    </li>
+                    <li style="display: flex; align-items: flex-start; gap: 1rem;">
+                        <span style="color: #14b8a6; font-size: 1.5rem;">➤</span>
+                        <div><strong>NASA Solar System Exploration.</strong> (n.d.). <em>Planets</em>. Retrieved from fictional offline database for educational purposes.</div>
+                    </li>
+                    <li style="display: flex; align-items: flex-start; gap: 1rem;">
+                        <span style="color: #14b8a6; font-size: 1.5rem;">➤</span>
+                        <div><strong>Virtual Lab Format Framework.</strong> Designed specifically for Phase E English Reading comprehension context (Descriptive Text). Generated as a 100% offline standalone engine.</div>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Tab: Developer -->
+            <section id="tab-developer" class="tab-content glass-panel hidden">
+                <div style="position: relative; max-width: 500px; width: 100%;">
+                    <!-- Glow -->
+                    <div style="position: absolute; inset: -10px; background: linear-gradient(135deg, #be185d, #ec4899); filter: blur(20px); opacity: 0.4; border-radius: 2rem;"></div>
+                    
+                    <div style="position: relative; background: rgba(15,23,42,0.9); padding: 4rem 3rem; border-radius: 2rem; border: 1px solid rgba(255,255,255,0.1); text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                        <h1 style="font-size: 4.5rem; margin-bottom: 1rem; letter-spacing: 0.05em;">Noralisma</h1>
+                        <div style="width: 100px; height: 6px; background: #ec4899; margin: 0 auto 2rem auto; border-radius: 3px;"></div>
+                        
+                        <p style="color: #f472b6; font-size: 1.4rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 0.5rem;">Instructional Developer</p>
+                        <p style="color: #cbd5e1; font-size: 1.2rem; margin-bottom: 3rem;">Virtual Lab Designer</p>
+                        
+                        <div style="background: rgba(255,255,255,0.05); padding: 2rem; border-radius: 1rem; border: 1px solid rgba(255,255,255,0.1);">
+                            <p style="font-style: italic; color: #e2e8f0; font-size: 1.2rem; line-height: 1.6;">"Designing interactive experiences to bridge technology and language learning."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<script>
+    // ================= 1. NATIVE SCALING LOGIC (16:9 No Scroll) =================
+    function resizeApp() {
+        const scaler = document.getElementById('app-scaler');
+        const windowWidth = window.innerWidth;
+        const windowHeight = window.innerHeight;
+        
+        const targetRatio = 1920 / 1080;
+        const currentRatio = windowWidth / windowHeight;
+        
+        let scale;
+        if (currentRatio < targetRatio) {
+            scale = windowWidth / 1920;
+        } else {
+            scale = windowHeight / 1080;
+        }
+        
+        const left = (windowWidth - (1920 * scale)) / 2;
+        const top = (windowHeight - (1080 * scale)) / 2;
+        
+        scaler.style.transform = `scale(${scale})`;
+        scaler.style.left = `${left}px`;
+        scaler.style.top = `${top}px`;
+    }
+    window.addEventListener('resize', resizeApp);
+    resizeApp();
+
+    // ================= 2. NATIVE AUDIO SYSTEM =================
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playSound(type) {
+        if(audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === 'start') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(150, now);
+            osc.frequency.exponentialRampToValueAtTime(800, now + 0.8);
+            gain.gain.setValueAtTime(0, now);
+            gain.gain.linearRampToValueAtTime(0.3, now + 0.1);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+            osc.start(now); osc.stop(now + 0.8);
+        } else if (type === 'click') {
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(800, now);
+            osc.frequency.exponentialRampToValueAtTime(400, now + 0.1);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+            osc.start(now); osc.stop(now + 0.1);
+        } else if (type === 'success') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.15);
+            osc.frequency.setValueAtTime(783.99, now + 0.3);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.linearRampToValueAtTime(0, now + 0.6);
+            osc.start(now); osc.stop(now + 0.6);
+        }
+    }
+
+    // ================= 3. SPLASH SCREEN & TEXTURE GENERATION =================
+    const splashScreen = document.getElementById('splash-screen');
+    const mainApp = document.getElementById('main-app');
+    const loadingBar = document.getElementById('loading-bar');
+    const loadingText = document.getElementById('loading-text');
+    const startBtn = document.getElementById('start-btn');
+
+    let progress = 0;
+    const loadingInterval = setInterval(() => {
+        progress += Math.floor(Math.random() * 15) + 5;
+        if (progress > 100) progress = 100;
+        
+        loadingBar.style.width = `${progress}%`;
+        
+        if (progress < 30) loadingText.innerText = `Initializing Offline Engine... ${progress}%`;
+        else if (progress < 70) loadingText.innerText = `Generating Base64 Textures... ${progress}%`;
+        else if (progress < 100) loadingText.innerText = `Preparing Descriptive Texts... ${progress}%`;
+        else {
+            loadingText.innerText = "System Ready.";
+            clearInterval(loadingInterval);
+            setTimeout(() => {
+                document.querySelector('.loading-bar-container').style.display = 'none';
+                loadingText.style.display = 'none';
+                startBtn.classList.remove('hidden');
+                
+                // Convert textures to Base64 images for CSS Backgrounds
+                for(let key in simData) {
+                    const canvas = createPlanetTexture(simData[key].textureType);
+                    simData[key].bgImage = canvas.toDataURL('image/jpeg', 0.9);
+                }
+            }, 500);
+        }
+    }, 200);
+
+    startBtn.addEventListener('click', () => {
+        playSound('start');
+        splashScreen.style.opacity = '0';
+        splashScreen.style.transition = 'opacity 1s ease';
+        setTimeout(() => {
+            splashScreen.classList.add('hidden');
+            mainApp.classList.remove('hidden');
+        }, 1000);
+    });
+
+    // ================= 4. TAB NAVIGATION =================
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            playSound('click');
+            tabBtns.forEach(b => b.classList.remove('active'));
+            tabContents.forEach(c => {
+                c.classList.add('hidden');
+                c.style.display = ''; 
+            });
+            
+            btn.classList.add('active');
+            const targetId = btn.getAttribute('data-target');
+            const targetEl = document.getElementById(targetId);
+            targetEl.classList.remove('hidden');
+            
+            if(targetId === 'tab-simulation') {
+                targetEl.style.display = 'flex'; 
+                setTimeout(() => {
+                    if(!isSimRunning) startCSS3DEngine();
+                    updateSimulationText();
+                }, 100);
+            }
+        });
+    });
+
+    // ================= 5. PROCEDURAL 2D TEXTURE GENERATOR =================
+    function createPlanetTexture(type) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1024; canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        if (type === 'sun') {
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(0, 0, 1024, 512);
+            ctx.fillStyle = '#fef08a';
+            for(let i=0; i<300; i++) { ctx.beginPath(); ctx.arc(Math.random()*1024, Math.random()*512, Math.random()*80+20, 0, Math.PI*2); ctx.fill(); }
+            ctx.fillStyle = '#ea580c';
+            for(let i=0; i<150; i++) { ctx.beginPath(); ctx.ellipse(Math.random()*1024, Math.random()*512, Math.random()*120, Math.random()*40, 0, 0, Math.PI*2); ctx.fill(); }
+            ctx.fillStyle = '#78350f';
+            for(let i=0; i<15; i++) { ctx.beginPath(); ctx.arc(Math.random()*1024, Math.random()*512, Math.random()*15+5, 0, Math.PI*2); ctx.fill(); }
+        } else if (type === 'mercury') {
+            ctx.fillStyle = '#737373'; ctx.fillRect(0, 0, 1024, 512);
+            for(let i=0; i<400; i++) {
+                const x = Math.random()*1024, y = Math.random()*512, r = Math.random()*30+5;
+                ctx.fillStyle = '#404040'; ctx.beginPath(); ctx.arc(x-2, y-2, r, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#a3a3a3'; ctx.beginPath(); ctx.arc(x+2, y+2, r, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#525252'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+            }
+        } else if (type === 'earth') {
+            ctx.fillStyle = '#1e3a8a'; ctx.fillRect(0, 0, 1024, 512);
+            ctx.fillStyle = '#15803d';
+            for(let i=0; i<150; i++) { ctx.beginPath(); ctx.arc(Math.random()*1024, Math.random()*512, Math.random()*60+10, 0, Math.PI*2); ctx.fill(); }
+            ctx.fillStyle = '#854d0e';
+            for(let i=0; i<80; i++) { ctx.beginPath(); ctx.arc(Math.random()*1024, Math.random()*512, Math.random()*30+5, 0, Math.PI*2); ctx.fill(); }
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 1024, 40); ctx.fillRect(0, 472, 1024, 40);
+            ctx.fillStyle = 'rgba(255,255,255,0.7)';
+            for(let i=0; i<100; i++) { ctx.beginPath(); ctx.ellipse(Math.random()*1024, Math.random()*512, Math.random()*80+20, Math.random()*20+5, 0, 0, Math.PI*2); ctx.fill(); }
+        } else if (type === 'mars') {
+            ctx.fillStyle = '#991b1b'; ctx.fillRect(0, 0, 1024, 512);
+            ctx.fillStyle = '#7f1d1d';
+            for(let i=0; i<200; i++) { ctx.beginPath(); ctx.arc(Math.random()*1024, Math.random()*512, Math.random()*40+5, 0, Math.PI*2); ctx.fill(); }
+            ctx.fillStyle = '#b91c1c';
+            for(let i=0; i<100; i++) { ctx.beginPath(); ctx.ellipse(Math.random()*1024, Math.random()*512, Math.random()*60, Math.random()*30, 0, 0, Math.PI*2); ctx.fill(); }
+            ctx.fillStyle = '#fca5a5'; ctx.fillRect(0, 0, 1024, 40); ctx.fillRect(0, 472, 1024, 40);
+        } else if (type === 'jupiter') {
+            const grad = ctx.createLinearGradient(0, 0, 0, 512);
+            grad.addColorStop(0, '#78350f'); grad.addColorStop(0.2, '#fef3c7'); grad.addColorStop(0.5, '#fcd34d'); grad.addColorStop(0.8, '#fef3c7'); grad.addColorStop(1, '#78350f');
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, 1024, 512);
+            ctx.fillStyle = 'rgba(255,255,255,0.3)';
+            for(let i=0; i<150; i++) { ctx.beginPath(); ctx.ellipse(Math.random()*1024, Math.random()*512, Math.random()*100+50, Math.random()*10+2, 0, 0, Math.PI*2); ctx.fill(); }
+            ctx.fillStyle = '#991b1b'; ctx.beginPath(); ctx.ellipse(400, 320, 80, 40, 0, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.ellipse(400, 320, 50, 25, 0, 0, Math.PI*2); ctx.fill();
+        } else if (type === 'saturn') {
+            const grad = ctx.createLinearGradient(0, 0, 0, 512);
+            grad.addColorStop(0, '#b45309'); grad.addColorStop(0.5, '#f59e0b'); grad.addColorStop(1, '#d97706');
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, 1024, 512);
+            ctx.fillStyle = 'rgba(0,0,0,0.1)';
+            for(let i=0; i<50; i++) { ctx.fillRect(0, Math.random()*512, 1024, Math.random()*20); }
+        } else if (type === 'venus') {
+            ctx.fillStyle = '#fef08a'; ctx.fillRect(0, 0, 1024, 512);
+            ctx.fillStyle = '#fde047';
+            for(let i=0; i<300; i++) { ctx.beginPath(); ctx.ellipse(Math.random()*1024, Math.random()*512, Math.random()*150+50, Math.random()*40+10, 0, 0, Math.PI*2); ctx.fill(); }
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            for(let i=0; i<150; i++) { ctx.beginPath(); ctx.ellipse(Math.random()*1024, Math.random()*512, Math.random()*200, Math.random()*20, 0, 0, Math.PI*2); ctx.fill(); }
+        } else if (type === 'neptune') {
+            ctx.fillStyle = '#1e3a8a'; ctx.fillRect(0, 0, 1024, 512);
+            ctx.fillStyle = '#2563eb';
+            for(let i=0; i<50; i++) { ctx.fillRect(0, Math.random()*512, 1024, Math.random()*50); }
+            ctx.fillStyle = 'rgba(255,255,255,0.5)';
+            for(let i=0; i<30; i++) { ctx.beginPath(); ctx.ellipse(Math.random()*1024, Math.random()*512, Math.random()*150+80, Math.random()*8+2, 0, 0, Math.PI*2); ctx.fill(); }
+            ctx.fillStyle = '#172554'; ctx.beginPath(); ctx.ellipse(300, 200, 60, 30, 0, 0, Math.PI*2); ctx.fill();
+        } else if (type === 'uranus') {
+            const grad = ctx.createLinearGradient(0, 0, 0, 512);
+            grad.addColorStop(0, '#67e8f9'); grad.addColorStop(0.5, '#a5f3fc'); grad.addColorStop(1, '#22d3ee');
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, 1024, 512);
+            ctx.fillStyle = 'rgba(255,255,255,0.1)';
+            for(let i=0; i<20; i++) { ctx.fillRect(0, Math.random()*512, 1024, Math.random()*30+10); }
+        }
+        return canvas;
+    }
+
+    // ================= 6. DATA =================
+    const simData = {
+        sun: { title: "The Sun", textureType: "sun", texts: { general: "The Sun is the star at the center of the Solar System. It is a nearly perfect sphere of hot plasma, heated to incandescence by nuclear fusion reactions in its core. It radiates this energy mainly as light, ultraviolet, and infrared radiation, making it the most important source of energy for life on Earth.", physical: "Physically, the Sun is a massive glowing ball composed primarily of the chemical elements hydrogen and helium. Its visible surface, known as the photosphere, reaches incredibly high temperatures of about 5,500 degrees Celsius and is characterized by dark areas called sunspots and explosive, fiery solar flares." } },
+        mercury: { title: "Planet Mercury", textureType: "mercury", texts: { general: "Mercury is the smallest planet in the Solar System and the closest one to the Sun. Because of its extreme proximity to the Sun, it experiences immense temperature fluctuations, making it a harsh, barren world completely incapable of supporting any known form of life.", physical: "The physical surface of Mercury heavily resembles Earth's Moon, characterized by a grey, rocky terrain marked by countless impact craters and vast plains. It has virtually no atmosphere to retain heat, leading to scorching daytime temperatures and freezing, icy nights." } },
+        earth: { title: "Planet Earth", textureType: "earth", texts: { general: "Earth is the third planet from the Sun and the only astronomical object known to harbor life. It is situated in the 'Goldilocks zone', a habitable region where temperatures are just right for liquid water to exist on the surface. Viewed from space, Earth resembles a magnificent blue marble swirling with white clouds.", physical: "Physically, Earth is a terrestrial planet with a solid, dynamic surface of mountains, canyons, plains, and more. Approximately 71% of Earth's surface is covered by water, mostly oceans. Its atmosphere consists of 78% nitrogen, 21% oxygen, and 1% other gases, creating a protective shield against meteoroids and solar radiation." } },
+        venus: { title: "Planet Venus", textureType: "venus", texts: { general: "Venus is the second planet from the Sun and our closest planetary neighbor. Although it is not the closest planet to the Sun, it is the hottest. It is uniquely characterized by a thick, toxic atmosphere filled with carbon dioxide, and it is perpetually shrouded in thick, yellowish clouds of sulfuric acid that trap heat.", physical: "The physical surface of Venus is a hostile, rocky landscape hidden beneath its crushing atmosphere. The atmospheric pressure at Venus's surface is incredibly high, similar to the pressure found a mile deep in Earth's oceans. Its surface is characterized by thousands of massive volcanoes and deformed, mountainous terrain." } },
+        mars: { title: "Planet Mars", textureType: "mars", texts: { general: "Mars is the fourth planet from the Sun and the second-smallest planet in the Solar System. It is frequently referred to as the 'Red Planet' because of its distinct reddish appearance in the night sky. Mars has captivated human imagination for centuries as a potential home for extraterrestrial life.", physical: "The physical appearance of Mars is characterized by its dusty, cold, desert-like surface. The famous reddish tint is caused by iron oxide, or rust, prevalent in its soil. It possesses physical features similar to Earth, including polar ice caps, seasons, extinct volcanoes like Olympus Mons, and deep canyons." } },
+        jupiter: { title: "Planet Jupiter", textureType: "jupiter", texts: { general: "Jupiter is the fifth planet from the Sun and by far the largest in the Solar System. It is a massive gas giant with a mass more than two and a half times that of all the other planets in the Solar System combined. Jupiter is a world of extremes, functioning almost like a miniature solar system with its dozens of moons.", physical: "As a gas giant, Jupiter lacks a true solid surface. It is primarily composed of hydrogen and helium. Its most striking physical feature is its thick, colorful bands of clouds, driven by fierce winds. Furthermore, Jupiter is famous for the Great Red Spot, a gigantic storm larger than Earth that has been raging for hundreds of years." } },
+        saturn: { title: "Planet Saturn", textureType: "saturn", texts: { general: "Saturn is the sixth planet from the Sun and the second-largest in the Solar System. Like Jupiter, it is a gas giant, but it is uniquely famous for its spectacular ring system. Saturn is the farthest planet from Earth discovered by the unaided human eye, known since ancient times.", physical: "Saturn's interior is predominantly composed of hydrogen and helium. However, its most defining physical characteristic is its magnificent, complex ring system. These rings are not solid but are made of countless billions of particles of ice and rocky debris, ranging in size from tiny dust grains to giant boulders." } },
+        uranus: { title: "Planet Uranus", textureType: "uranus", texts: { general: "Uranus is the seventh planet from the Sun and is classified as an ice giant. It has the third-largest planetary radius in the Solar System. Uranus is highly unique among the planets because its axis of rotation is tilted sideways, meaning it essentially orbits the Sun rolling on its side.", physical: "Physically, Uranus has a smooth, pale cyan or light blue color. This distinct coloration is caused by the absorption of red light by methane gas in its upper atmosphere. Its interior is primarily composed of various ices and rock, enveloped by a cold, sluggish, and relatively featureless atmosphere." } },
+        neptune: { title: "Planet Neptune", textureType: "neptune", texts: { general: "Neptune is the eighth and farthest-known Solar planet from the Sun. It is classified as an ice giant. It is incredibly dark, cold, and whipped by supersonic winds, making it one of the most extreme environments in our solar system. It was the first planet located through mathematical calculations rather than telescope observation.", physical: "Physically, Neptune is a giant ball of frozen gases and liquids, primarily water, ammonia, and methane. Its upper atmosphere contains high amounts of methane gas, which absorbs red light and reflects blue light, giving Neptune its signature, brilliant deep blue coloration. It also features incredibly fast winds, the strongest of any planet." } }
+    };
+
+    // ================= 7. FLAWLESS CSS VOLUMETRIC SPHERE ENGINE =================
+    let animId = null;
+    let bgPosX = 0;
+    let isSimRunning = false;
+
+    function startCSS3DEngine() {
+        isSimRunning = true;
+        
+        function animateSphere() {
+            const sphere = document.getElementById('active-sphere');
+            if (sphere) {
+                const planet = document.getElementById('planet-select').value;
+                const speed = planet === 'sun' ? 0.3 : 1.2;
+                bgPosX -= speed;
+                sphere.style.backgroundPosition = `${bgPosX}px 0`;
+            }
+            animId = requestAnimationFrame(animateSphere);
+        }
+        
+        if (!animId) animateSphere();
+        renderPlanet(); // Render the initial planet
+    }
+
+    function renderPlanet() {
+        const visualCenter = document.getElementById('visual-center');
+        const selectedPlanet = document.getElementById('planet-select').value;
+        const data = simData[selectedPlanet];
+        
+        // Clear the scene
+        visualCenter.innerHTML = '';
+        
+        // Build the CSS Sphere
+        const sphereDiv = document.createElement('div');
+        sphereDiv.id = 'active-sphere';
+        sphereDiv.style.backgroundImage = `url(${data.bgImage})`;
+        
+        // Apply perfect lighting based on planet type
+        if (selectedPlanet === 'sun') {
+            sphereDiv.className = 'planet-sun';
+        } else {
+            sphereDiv.className = 'planet-matte';
+        }
+        
+        // Handle Saturn's true 3D split rings
+        if (selectedPlanet === 'saturn') {
+            const ringBack = document.createElement('div');
+            ringBack.className = 'saturn-ring ring-back';
+            
+            const ringFront = document.createElement('div');
+            ringFront.className = 'saturn-ring ring-front';
+            
+            visualCenter.appendChild(ringBack);
+            visualCenter.appendChild(sphereDiv);
+            visualCenter.appendChild(ringFront);
+        } else {
+            visualCenter.appendChild(sphereDiv);
+        }
+    }
+
+    function updateSimulationText() {
+        const selectedPlanet = document.getElementById('planet-select').value;
+        const selectedFocus = document.querySelector('input[name="focus"]:checked').value;
+        const data = simData[selectedPlanet];
+        
+        document.getElementById('sim-text-title').innerText = data.title;
+        const textContainer = document.getElementById('sim-text-content');
+        let textContent = data.texts[selectedFocus];
+        
+        if(selectedFocus === 'general') {
+             textContainer.innerHTML = `
+                <div class="uppercase text-green" style="margin-bottom:0.5rem;">Paragraph Structure: Identification</div>
+                <p style="margin-bottom:1.5rem;">${textContent}</p>
+                <div style="background:rgba(0,0,0,0.4); padding:1.5rem; border-radius:1rem; border:1px solid rgba(255,255,255,0.1);">
+                    <strong class="text-blue" style="font-size:1.2rem;">Context Clue:</strong> Notice how the text introduces the subject broadly before giving details.
+                </div>
+             `;
+        } else {
+             textContainer.innerHTML = `
+                <div class="uppercase text-purple" style="margin-bottom:0.5rem;">Paragraph Structure: Description</div>
+                <p style="margin-bottom:1.5rem;">${textContent}</p>
+                <div style="background:rgba(0,0,0,0.4); padding:1.5rem; border-radius:1rem; border:1px solid rgba(255,255,255,0.1);">
+                    <strong class="text-blue" style="font-size:1.2rem;">Reading Strategy:</strong> Look for specific adjectives and nouns that build a visual image in your mind.
+                </div>
+             `;
+        }
+        
+        // Also trigger visual render when selection changes
+        renderPlanet();
+    }
+
+    // UI Listeners
+    document.getElementById('planet-select').addEventListener('change', () => { playSound('click'); updateSimulationText(); });
+    document.querySelectorAll('input[name="focus"]').forEach(radio => radio.addEventListener('change', () => { playSound('click'); updateSimulationText(); }));
+    
+    document.getElementById('reset-sim-btn').addEventListener('click', () => {
+        playSound('click');
+        document.getElementById('planet-select').value = 'earth';
+        document.querySelector('input[name="focus"][value="general"]').checked = true;
+        updateSimulationText();
+    });
+
+    // ================= 8. WORKSHEET (LKPD) LOGIC =================
+    const submitQuizBtn = document.getElementById('submit-quiz');
+    const resetQuizBtn = document.getElementById('reset-quiz-btn');
+    const quizResult = document.getElementById('quiz-result');
+    const scoreDisplay = document.getElementById('score-display');
+    const feedbackDisplay = document.getElementById('feedback-display');
+
+    const correctAnswers = { q1: 'B', q2: 'C', q3: 'B', q4: 'A', q5: 'C', q6: 'D', q7: 'A', q8: 'C', q9: 'B', q10: 'A' };
+
+    submitQuizBtn.addEventListener('click', () => {
+        let score = 0;
+        let total = Object.keys(correctAnswers).length;
+        let answered = 0;
+
+        for (let q in correctAnswers) {
+            const selected = document.querySelector(`input[name="${q}"]:checked`);
+            if (selected) {
+                answered++;
+                const parentLabel = selected.closest('.radio-option');
+                if (selected.value === correctAnswers[q]) {
+                    score++;
+                    parentLabel.style.background = 'rgba(21,128,61,0.4)';
+                    parentLabel.style.borderColor = '#22c55e';
+                } else {
+                    parentLabel.style.background = 'rgba(153,27,27,0.4)';
+                    parentLabel.style.borderColor = '#ef4444';
+                    // Highlight correct
+                    const correctLabel = document.querySelector(`input[name="${q}"][value="${correctAnswers[q]}"]`).closest('.radio-option');
+                    correctLabel.style.borderColor = '#22c55e';
+                    correctLabel.style.color = '#86efac';
+                }
+            }
+        }
+
+        if (answered < total) { alert("Please answer all questions before submitting."); return; }
+
+        const finalScore = Math.round((score / total) * 100);
+        scoreDisplay.innerText = finalScore;
+        
+        if(finalScore === 100) {
+            playSound('success');
+            feedbackDisplay.innerText = "Excellent reading comprehension! You successfully identified the context, main idea, and detailed information.";
+            feedbackDisplay.style.color = '#86efac';
+        } else if (finalScore >= 60) {
+            playSound('click');
+            feedbackDisplay.innerText = "Good job! Review the descriptive structures again to perfect your understanding.";
+            feedbackDisplay.style.color = '#fde047';
+        } else {
+            playSound('click');
+            feedbackDisplay.innerText = "Keep practicing! Go back to the Simulation tab and read the texts carefully.";
+            feedbackDisplay.style.color = '#fca5a5';
+        }
+
+        submitQuizBtn.classList.add('hidden');
+        quizResult.classList.remove('hidden');
+        document.querySelectorAll('input[type="radio"]').forEach(radio => radio.disabled = true);
+    });
+
+    resetQuizBtn.addEventListener('click', () => {
+        playSound('click');
+        document.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.checked = false; radio.disabled = false;
+            const parentLabel = radio.closest('.radio-option');
+            parentLabel.style.background = '';
+            parentLabel.style.borderColor = 'rgba(255,255,255,0.2)';
+            parentLabel.style.color = '';
+        });
+        submitQuizBtn.classList.remove('hidden');
+        quizResult.classList.add('hidden');
+    });
+</script>
+</body>
+</html>
